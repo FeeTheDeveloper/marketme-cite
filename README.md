@@ -89,6 +89,74 @@ npm start
 }
 ```
 
+## Connecting Real Accounts (OAuth Setup)
+
+MarketMe Cite can connect real Facebook, Instagram, Twitter/X, LinkedIn, TikTok, Pinterest,
+YouTube and Google Ads accounts via each platform's official OAuth login — no access tokens
+need to be copy/pasted, and the app never requests broader access than the listed scopes.
+This runs entirely inside this app on your machine; it does not grant this repository or
+any AI tool control over your computer — it only lets *this app's own server process* call
+each platform's public API on your behalf, using the permissions you approve during login.
+
+### 1. Configure environment variables
+
+```bash
+cp .env.example .env
+```
+
+Then fill in credentials for whichever platforms you want (see `.env.example` for the full
+list). Platforms left blank simply show as "not configured" in the dashboard and you can
+still connect them manually by pasting an access token.
+
+`APP_BASE_URL` must match the redirect URI you register with each provider below
+(default `http://localhost:3000` for local development).
+
+### 2. Register an app with each provider
+
+| Platform | Where to create the app | Redirect URI to register | Required scopes |
+|---|---|---|---|
+| Facebook | [developers.facebook.com/apps](https://developers.facebook.com/apps) → add "Facebook Login for Business" | `{APP_BASE_URL}/api/accounts/connect/facebook/callback` | `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `business_management` |
+| Instagram | Same Meta app as Facebook (Instagram Business/Creator accounts connect via Facebook Login) | `{APP_BASE_URL}/api/accounts/connect/instagram/callback` | `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, `business_management` |
+| Twitter / X | [developer.twitter.com](https://developer.twitter.com/en/portal/dashboard) → create an OAuth 2.0 app | `{APP_BASE_URL}/api/accounts/connect/twitter/callback` | `tweet.read`, `tweet.write`, `users.read`, `offline.access` |
+| LinkedIn | [linkedin.com/developers/apps](https://www.linkedin.com/developers/apps) | `{APP_BASE_URL}/api/accounts/connect/linkedin/callback` | `openid`, `profile`, `w_member_social` |
+| TikTok | [developers.tiktok.com/apps](https://developers.tiktok.com/apps) | `{APP_BASE_URL}/api/accounts/connect/tiktok/callback` | `user.info.basic`, `video.publish`, `video.upload` |
+| Pinterest | [developers.pinterest.com/apps](https://developers.pinterest.com/apps) | `{APP_BASE_URL}/api/accounts/connect/pinterest/callback` | `boards:read`, `pins:read`, `pins:write`, `user_accounts:read` |
+| YouTube | [console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials) → OAuth client, enable "YouTube Data API v3" | `{APP_BASE_URL}/api/accounts/connect/youtube/callback` | `https://www.googleapis.com/auth/youtube`, `.../youtube.upload` |
+| Google Ads | Same Google Cloud project as YouTube, enable "Google Ads API" | `{APP_BASE_URL}/api/accounts/connect/google_ads/callback` | `https://www.googleapis.com/auth/adwords` |
+
+> Meta and TikTok apps start in **development mode**, where login only works for
+> admins/testers you add to the app. To let any real user connect their account, submit
+> the app for **App Review** with the scopes above.
+
+### 3. Connect an account
+
+1. Run `npm start` and open `http://localhost:3000`.
+2. In the **Accounts** tab, click **Connect \<Platform\>** under "Connect via OAuth".
+3. Approve the requested permissions on the provider's login page.
+4. You're redirected back and the account (Facebook Page, linked Instagram Business
+   account, etc.) is added automatically — no token to copy/paste.
+
+Behind the scenes this hits:
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/accounts/connect/status` | Which platforms have credentials configured |
+| `GET` | `/api/accounts/connect/:platform` | Starts the OAuth flow (redirects to the provider) |
+| `GET` | `/api/accounts/connect/:platform/callback` | Provider redirect target; exchanges the code for a token and stores the connected account |
+
+Facebook/Instagram additionally exchange the token for a long-lived one and auto-discover
+every Facebook Page (and any linked Instagram Business account) the user manages —
+see `src/services/metaConnector.js`.
+
+### Security notes
+
+- Access tokens are held in memory only (this app has no database yet) and are never
+  returned by the API — `GET`/`POST /api/accounts` always strip the `accessToken` field.
+- OAuth `state` (and PKCE `code_verifier` for Twitter/TikTok) is generated per login
+  attempt and expires after 10 minutes to prevent CSRF/replay.
+- For production, put connected-account tokens in an encrypted database and rotate/refresh
+  them per the provider's token-expiry rules instead of the in-memory store used here.
+
 ## Running Tests
 
 ```bash

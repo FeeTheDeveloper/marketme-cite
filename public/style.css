@@ -92,12 +92,14 @@ select[multiple] { height: 90px; }
 small { color: #888; font-weight: 400; }
 
 .btn {
+  display: inline-block;
   padding: 0.6rem 1.4rem;
   border: none;
   border-radius: 6px;
   cursor: pointer;
   font-size: 0.95rem;
   font-weight: 600;
+  text-decoration: none;
   transition: opacity 0.2s;
 }
 .btn:hover { opacity: 0.85; }
@@ -105,7 +107,14 @@ small { color: #888; font-weight: 400; }
 .btn-secondary { background: #16213e; color: #fff; }
 .btn-danger { background: #c0392b; color: #fff; }
 .btn-success { background: #27ae60; color: #fff; }
+.btn-disabled { background: #444; color: #999; cursor: not-allowed; }
 .btn-sm { padding: 0.35rem 0.8rem; font-size: 0.82rem; }
+
+.oauth-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
 
 .grid {
   display: grid;

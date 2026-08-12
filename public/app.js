@@ -69,6 +69,53 @@ async function loadPlatforms() {
   });
 }
 
+function platformLabel(p) {
+  return p.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+async function loadOAuthButtons() {
+  const platforms = await apiGet('/accounts/platforms/list');
+  const status = await apiGet('/accounts/connect/status');
+  const container = document.getElementById('oauth-connect-buttons');
+  container.innerHTML = '';
+
+  platforms.forEach(p => {
+    const configured = Boolean(status[p]);
+    const btn = document.createElement('a');
+    btn.className = `btn btn-sm ${configured ? 'btn-primary' : 'btn-disabled'}`;
+    btn.textContent = `Connect ${platformLabel(p)}`;
+    if (configured) {
+      btn.href = `${API}/accounts/connect/${p}`;
+    } else {
+      btn.href = '#';
+      btn.title = 'Not configured on the server — add credentials to .env (see README)';
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        showToast(`${platformLabel(p)} OAuth is not configured on the server yet. See README setup steps.`, 'error');
+      });
+    }
+    container.appendChild(btn);
+  });
+}
+
+// Surface OAuth connect results carried back via query params (?connected=, ?connectError=)
+function handleOAuthRedirectFeedback() {
+  const params = new URLSearchParams(window.location.search);
+  const connected = params.get('connected');
+  const platform = params.get('platform');
+  const connectError = params.get('connectError');
+
+  if (connected) {
+    showToast(`Connected ${connected} ${platformLabel(platform || '')} account(s)!`);
+  } else if (connectError) {
+    showToast(connectError, 'error');
+  }
+
+  if (connected || connectError) {
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+}
+
 async function loadAccounts() {
   const accounts = await apiGet('/accounts');
   const list = document.getElementById('accounts-list');
@@ -315,7 +362,9 @@ function escHtml(str) {
 
 (async function init() {
   try {
+    handleOAuthRedirectFeedback();
     await loadPlatforms();
+    await loadOAuthButtons();
     await loadAccounts();
     await loadContent();
     await loadCampaigns();

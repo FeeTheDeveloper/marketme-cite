@@ -20,8 +20,16 @@
     <!-- Accounts Section -->
     <section id="accounts" class="section active">
       <h2>Connected Accounts</h2>
+
+      <div class="card form-card">
+        <h3>Connect via OAuth (recommended)</h3>
+        <p>Click a platform to sign in with your real account. Requires that platform's credentials be
+          configured on the server (see <code>.env.example</code> / README).</p>
+        <div id="oauth-connect-buttons" class="oauth-buttons"></div>
+      </div>
+
       <form id="connect-account-form" class="card form-card">
-        <h3>Connect New Account</h3>
+        <h3>Connect Manually (paste an access token)</h3>
         <div class="form-row">
           <label>Platform
             <select name="platform" required>
