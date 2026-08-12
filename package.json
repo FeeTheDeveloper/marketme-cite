@@ -1,0 +1,27 @@
+{
+  "name": "marketme-cite",
+  "version": "1.0.0",
+  "description": "Ultimate social media and business account connector for running ads and content",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "jest tests/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "http://localhost:26831/FeeTheDeveloper/marketme-cite"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.6.2",
+    "jest": "^30.4.2",
+    "supertest": "^7.2.2",
+    "uuid": "^9.0.1"
+  },
+  "jest": {
+    "testEnvironment": "node"
+  }
+}
