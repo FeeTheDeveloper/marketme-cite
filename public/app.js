@@ -247,6 +247,48 @@ async function deleteContent(id) {
   }
 }
 
+// ─── AI content generation ───────────────────────────────────────────────────
+
+async function loadAiStatus() {
+  const { configured } = await apiGet('/content/ai/status');
+  const btn = document.getElementById('ai-generate-btn');
+  const note = document.getElementById('ai-status-note');
+  if (!configured) {
+    btn.disabled = true;
+    note.textContent = 'Set MODEL_API_KEY in .env to enable AI copy generation.';
+  } else {
+    note.textContent = '';
+  }
+}
+
+document.getElementById('ai-generate-btn').addEventListener('click', async () => {
+  const form = document.getElementById('create-content-form');
+  const fd = new FormData(form);
+  const type = fd.get('type');
+  if (!type) {
+    showToast('Choose a content type first', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('ai-generate-btn');
+  btn.disabled = true;
+  btn.textContent = 'Generating…';
+  try {
+    const result = await apiPost('/content/ai/generate', {
+      title: fd.get('title'),
+      type,
+      brief: fd.get('body'),
+    });
+    form.querySelector('[name="body"]').value = result.body;
+    showToast('AI caption generated!');
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ Generate with AI';
+  }
+});
+
 document.getElementById('create-content-form').addEventListener('submit', async e => {
   e.preventDefault();
   const fd = new FormData(e.target);
@@ -366,6 +408,7 @@ function escHtml(str) {
     await loadPlatforms();
     await loadOAuthButtons();
     await loadAccounts();
+    await loadAiStatus();
     await loadContent();
     await loadCampaigns();
   } catch (err) {

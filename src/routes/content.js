@@ -2,6 +2,22 @@ const express = require('express');
 const router = express.Router();
 const contentModel = require('../models/content');
 const publisher = require('../services/publisher');
+const aiContentService = require('../services/aiContentService');
+
+// GET /api/content/ai/status — whether AI copy generation (Meta Model API) is configured
+router.get('/ai/status', (req, res) => {
+  res.json({ configured: aiContentService.isConfigured() });
+});
+
+// POST /api/content/ai/generate — generate ad/post copy via Meta Model API
+router.post('/ai/generate', async (req, res) => {
+  try {
+    const result = await aiContentService.generateContentCopy(req.body);
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
 
 // GET /api/content — list content items
 router.get('/', (req, res) => {

@@ -157,6 +157,29 @@ see `src/services/metaConnector.js`.
 - For production, put connected-account tokens in an encrypted database and rotate/refresh
   them per the provider's token-expiry rules instead of the in-memory store used here.
 
+## AI Content Generation (Meta Model API)
+
+The Content tab includes a **✨ Generate with AI** button that drafts post/ad captions
+using [Meta Model API](https://llama.developer.meta.com/) (Muse Spark models, OpenAI-compatible
+`/v1/chat/completions` endpoint).
+
+1. Create a key in the [Model API dashboard](https://llama.developer.meta.com/).
+2. Add it to `.env`:
+   ```bash
+   MODEL_API_KEY="LLM|...|..."
+   ```
+3. Restart the server. In the Content tab, fill in a title/type (and optionally use the
+   body field as a brief), then click **Generate with AI** — the caption is filled in for
+   you and can still be edited before saving.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/content/ai/status` | Whether `MODEL_API_KEY` is configured |
+| `POST` | `/api/content/ai/generate` | Generates copy: body `{ title, type, platform?, tone?, brief? }` → `{ body, model }` |
+
+Optional overrides in `.env`: `MODEL_API_BASE_URL` (default `https://api.meta.ai/v1`) and
+`MODEL_API_MODEL` (default `muse-spark-1.1`).
+
 ## Running Tests
 
 ```bash
